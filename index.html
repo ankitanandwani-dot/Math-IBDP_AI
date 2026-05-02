@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix Transformations — IB DP Mathematics AI HL</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --surface3: #232f45;
+  --border: #2a3a55;
+  --border2: #3a4f70;
+  --text: #e8edf5;
+  --text2: #8fa3bf;
+  --text3: #5a7090;
+  --accent: #4f9cf9;
+  --accent2: #6dd5b0;
+  --amber: #f5a623;
+  --red: #ef4444;
+  --green: #22c55e;
+  --purple: #a78bfa;
+  --pink: #f472b6;
+  --grid: rgba(79,156,249,0.08);
+  --grid2: rgba(79,156,249,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* SPLASH */
+#splash {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 1000;
+  gap: 1.5rem;
+}
+.splash-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(79,156,249,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,156,249,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.splash-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  color: var(--accent); letter-spacing: 2px; text-transform: uppercase;
+  background: rgba(79,156,249,0.1);
+  border: 1px solid rgba(79,156,249,0.3);
+  padding: 4px 14px; border-radius: 20px;
+}
+.splash-title {
+  font-size: clamp(28px, 4vw, 52px); font-weight: 600;
+  text-align: center; line-height: 1.1;
+  max-width: 700px;
+}
+.splash-title span { color: var(--accent); }
+.splash-sub {
+  font-size: 16px; color: var(--text2);
+  font-weight: 300; letter-spacing: 0.5px;
+  text-align: center;
+}
+.splash-meta {
+  display: flex; gap: 24px; flex-wrap: wrap; justify-content: center;
+}
+.splash-meta div {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--text3);
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 6px 14px; border-radius: 6px;
+}
+.splash-meta span { color: var(--text2); }
+#start-btn {
+  margin-top: 1rem;
+  background: var(--accent);
+  color: #fff; font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px; font-weight: 600;
+  border: none; border-radius: 10px;
+  padding: 14px 48px; cursor: pointer;
+  letter-spacing: 0.5px;
+  animation: pulse-btn 2s ease-in-out infinite;
+  transition: transform 0.1s;
+}
+#start-btn:hover { transform: scale(1.04); }
+@keyframes pulse-btn {
+  0%,100% { box-shadow: 0 0 0 0 rgba(79,156,249,0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(79,156,249,0); }
+}
+
+/* LAYOUT */
+#app { display: none; min-height: 100vh; flex-direction: column; }
+#app.active { display: flex; }
+
+/* PHASE TIMELINE */
+#timeline {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.tl-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-family: 'JetBrains Mono', monospace;
+  color: var(--text3); cursor: default;
+}
+.tl-item.active { color: var(--accent); }
+.tl-item.done { color: var(--accent2); }
+.tl-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  transition: all 0.3s;
+}
+.tl-item.active .tl-dot { border-color: var(--accent); background: rgba(79,156,249,0.15); color: var(--accent); }
+.tl-item.done .tl-dot { border-color: var(--accent2); background: rgba(109,213,176,0.15); color: var(--accent2); }
+.tl-line { flex: 1; height: 1px; background: var(--border); min-width: 20px; max-width: 60px; }
+.tl-info { font-size: 13px; color: var(--text2); font-weight: 500; }
+
+/* MAIN CONTENT */
+#main {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+}
+#left-panel { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+#right-panel {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 14px;
+  overflow-y: auto;
+}
+
+/* HL EXTENSION QUESTION */
+#hl-question-box {
+  background: linear-gradient(135deg, rgba(167,139,250,0.08), rgba(167,139,250,0.03));
+  border: 1px solid rgba(167,139,250,0.4);
+  border-radius: 12px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+#hl-question-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--purple), transparent);
+}
+.hl-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.hl-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  color: var(--purple);
+  background: rgba(167,139,250,0.12);
+  border: 1px solid rgba(167,139,250,0.3);
+  padding: 3px 10px; border-radius: 4px;
+}
+.hl-marks {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--amber);
+  background: rgba(245,166,35,0.1);
+  border: 1px solid rgba(245,166,35,0.2);
+  padding: 3px 10px; border-radius: 4px;
+}
+.hl-qtext {
+  font-size: 14px; line-height: 1.65; color: var(--text);
+  margin-bottom: 12px;
+}
+.hl-parts { display: flex; flex-direction: column; gap: 8px; }
+.hl-part {
+  font-size: 13px; color: var(--text2);
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  border-left: 2px solid rgba(167,139,250,0.3);
+  line-height: 1.55;
+}
+.hl-part-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--purple); font-weight: 700;
+  margin-bottom: 3px;
+}
+.hl-part-marks {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--amber);
+  float: right;
+}
+.hl-toggle-btn {
+  font-size: 12px; color: var(--purple);
+  background: rgba(167,139,250,0.08);
+  border: 1px solid rgba(167,139,250,0.2);
+  border-radius: 6px; padding: 5px 12px;
+  cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+  transition: background 0.2s;
+  width: 100%; margin-top: 10px;
+}
+.hl-toggle-btn:hover { background: rgba(167,139,250,0.16); }
+.hl-solution {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(167,139,250,0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(167,139,250,0.15);
+}
+.hl-solution.visible { display: block; }
+.hl-solution-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 1px; color: var(--purple);
+  margin-bottom: 8px; text-transform: uppercase;
+}
+.hl-solution p {
+  font-size: 13px; color: var(--text2); line-height: 1.65; margin-bottom: 6px;
+}
+.hl-solution .math {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--accent2);
+  background: rgba(0,0,0,0.2);
+  padding: 6px 10px; border-radius: 6px;
+  margin: 6px 0;
+}
+
+/* SVG SCENE */
+#scene-container {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+}
+#main-svg { width: 100%; height: 100%; min-height: 360px; }
+
+/* SLIDERS */
+.slider-group { display: flex; flex-direction: column; gap: 10px; }
+.slider-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.slider-label {
+  font-size: 12px; font-family: 'JetBrains Mono', monospace;
+  color: var(--text2); min-width: 140px;
+}
+.slider-row input[type=range] {
+  flex: 1; accent-color: var(--accent);
+  height: 4px; cursor: pointer;
+}
+.slider-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--accent);
+  min-width: 40px; text-align: right;
+}
+
+/* METRICS */
+.metric-bar-group { display: flex; flex-direction: column; gap: 8px; }
+.metric-bar-row { display: flex; flex-direction: column; gap: 4px; }
+.metric-bar-label {
+  display: flex; justify-content: space-between;
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  color: var(--text2);
+}
+.metric-bar-track {
+  height: 6px; background: var(--surface3);
+  border-radius: 3px; overflow: hidden;
+}
+.metric-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.4s ease, background 0.4s ease;
+}
+
+/* PREDICTION */
+.pred-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pred-btn {
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px; font-family: 'Space Grotesk', sans-serif;
+  cursor: pointer; text-align: center;
+  transition: all 0.2s;
+}
+.pred-btn:hover { border-color: var(--accent); color: var(--accent); }
+.pred-btn.selected { border-color: var(--accent); background: rgba(79,156,249,0.12); color: var(--accent); }
+
+/* ADVANCE BUTTON */
+#advance-btn {
+  width: 100%; padding: 12px;
+  background: var(--accent);
+  color: #fff; font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px; font-weight: 600;
+  border: none; border-radius: 10px; cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.3px;
+}
+#advance-btn:disabled {
+  background: var(--surface3); color: var(--text3); cursor: not-allowed;
+}
+#advance-btn:not(:disabled):hover { filter: brightness(1.1); }
+
+/* SECTION HEADERS */
+.panel-title {
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+
+/* ATL TRACKER */
+#atl-tracker {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px;
+}
+.atl-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.atl-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent2);
+}
+.atl-label { font-size: 12px; color: var(--text2); }
+.atl-score {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--accent);
+}
+
+/* MATRIX DISPLAY */
+.matrix-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; color: var(--accent2);
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px;
+  line-height: 1.8;
+}
+.matrix-row { display: flex; gap: 16px; }
+.matrix-val { min-width: 60px; text-align: right; }
+.matrix-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+
+/* CHART */
+#chart-container {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px;
+}
+
+/* MODAL */
+#result-modal {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: none; align-items: center; justify-content: center;
+  z-index: 500; padding: 20px;
+}
+#result-modal.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px;
+  max-width: 680px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-title {
+  font-size: 18px; font-weight: 600; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.outcome-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px; margin-bottom: 16px;
+}
+.outcome-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px;
+}
+.oc-label { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; }
+.oc-val { font-size: 16px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.oc-up { color: var(--green); }
+.oc-down { color: var(--red); }
+.oc-same { color: var(--text2); }
+
+.cause-chain {
+  background: var(--surface2); border-radius: 10px; padding: 14px;
+  font-size: 13px; color: var(--text2); line-height: 1.6;
+  margin-bottom: 14px;
+}
+.cause-step {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px;
+}
+.cause-arrow { color: var(--accent); margin-top: 1px; }
+
+.rw-echo {
+  background: rgba(109,213,176,0.06);
+  border: 1px solid rgba(109,213,176,0.2);
+  border-radius: 10px; padding: 12px;
+  margin-bottom: 14px;
+}
+.rw-title {
+  font-size: 11px; color: var(--accent2); font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase;
+}
+.rw-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+.lp-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.lp-chip {
+  padding: 6px 14px; border-radius: 20px;
+  border: 1px solid var(--border);
+  font-size: 12px; cursor: pointer;
+  transition: all 0.2s;
+}
+.lp-chip:hover { border-color: var(--purple); color: var(--purple); }
+.lp-chip.selected { border-color: var(--purple); background: rgba(167,139,250,0.12); color: var(--purple); }
+
+.modal-close {
+  width: 100%; padding: 10px;
+  background: var(--surface3); border: 1px solid var(--border);
+  color: var(--text2); border-radius: 8px; cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif; font-size: 14px;
+  transition: all 0.2s;
+}
+.modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+/* RANDOM EVENT CARD */
+#event-card {
+  position: fixed; top: 80px; right: 24px;
+  background: var(--surface);
+  border: 1px solid var(--amber);
+  border-radius: 14px; padding: 18px;
+  max-width: 300px; z-index: 400;
+  display: none;
+  animation: slide-in 0.4s ease;
+}
+#event-card.open { display: block; }
+@keyframes slide-in {
+  from { transform: translateX(120px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.event-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 1px;
+  color: var(--amber);
+  background: rgba(245,166,35,0.1);
+  border: 1px solid rgba(245,166,35,0.2);
+  padding: 3px 10px; border-radius: 4px;
+  display: inline-block; margin-bottom: 8px;
+}
+.event-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.event-text { font-size: 12px; color: var(--text2); line-height: 1.55; }
+.event-close {
+  font-size: 11px; color: var(--text3); cursor: pointer; margin-top: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  background: none; border: none; padding: 0;
+}
+
+/* ADVISOR CHIPS */
+.advisor-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.advisor-chip {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 5px 12px;
+  cursor: pointer; font-size: 12px;
+  transition: all 0.2s; position: relative;
+}
+.advisor-chip:hover { border-color: var(--accent); }
+.advisor-chip:hover .advisor-tooltip { display: block; }
+.advisor-avatar {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+}
+.advisor-tooltip {
+  display: none; position: absolute; bottom: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px;
+  font-size: 12px; color: var(--text2);
+  white-space: nowrap; max-width: 220px; white-space: normal;
+  width: 200px; z-index: 10;
+}
+
+/* TOAST */
+#toast-container {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: 8px;
+  z-index: 600; pointer-events: none;
+}
+.toast {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 20px;
+  font-size: 13px; color: var(--text);
+  animation: toast-in 0.3s ease;
+  pointer-events: all;
+}
+@keyframes toast-in {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* REFLECTION PANEL */
+#reflection-panel {
+  display: none; padding: 32px;
+  background: var(--bg);
+  min-height: 100vh;
+}
+#reflection-panel.open { display: block; }
+.refl-q {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px;
+  margin-bottom: 14px;
+}
+.refl-q-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; letter-spacing: 1.5px; color: var(--accent);
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.refl-q-text { font-size: 15px; color: var(--text); line-height: 1.65; margin-bottom: 10px; }
+.refl-q textarea {
+  width: 100%; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px; padding: 10px; resize: vertical; min-height: 70px;
+}
+
+/* TEACHER PANEL */
+#teacher-panel {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8); z-index: 700;
+  padding: 24px; overflow-y: auto;
+}
+#teacher-panel.open { display: block; }
+.tp-box {
+  background: var(--surface); border: 1px solid var(--amber);
+  border-radius: 16px; padding: 24px; max-width: 800px; margin: 0 auto;
+}
+.tp-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; color: var(--amber); }
+.tp-section { margin-bottom: 16px; }
+.tp-section h3 { font-size: 13px; font-family: 'JetBrains Mono', monospace; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.tp-section p, .tp-section li { font-size: 13px; color: var(--text2); line-height: 1.65; }
+.tp-close {
+  position: absolute; top: 32px; right: 40px;
+  font-size: 13px; color: var(--text3); cursor: pointer;
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 6px 16px; border-radius: 6px;
+}
+
+/* BLINK */
+@keyframes blink { 50% { opacity: 0; } }
+.blink { animation: blink 1s step-end infinite; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="splash-grid"></div>
+  <div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:1.5rem;">
+    <div class="splash-badge">IB DP Mathematics AI · HL</div>
+    <div class="splash-title">Matrix <span>Transformations</span></div>
+    <div class="splash-sub">Rotation · Reflection · Enlargement · Composition</div>
+    <div class="splash-meta">
+      <div>Curriculum: <span>IB DP Math AI</span></div>
+      <div>Level: <span>Year 11 HL</span></div>
+      <div>Key Concept: <span>Patterns</span></div>
+      <div>ATL: <span>Thinking · Research</span></div>
+    </div>
+    <button id="start-btn" onclick="startSim()">Begin Simulation</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- PHASE TIMELINE -->
+  <div id="timeline">
+    <div style="display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap;">
+      <div class="tl-item active" id="tl0">
+        <div class="tl-dot">1</div>
+        <span>Rotation</span>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item" id="tl1">
+        <div class="tl-dot">2</div>
+        <span>Reflection</span>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item" id="tl2">
+        <div class="tl-dot">3</div>
+        <span>Enlargement</span>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item" id="tl3">
+        <div class="tl-dot">4</div>
+        <span>Composition</span>
+      </div>
+      <div class="tl-line"></div>
+      <div class="tl-item" id="tl4">
+        <div class="tl-dot">5</div>
+        <span>Analysis</span>
+      </div>
+    </div>
+    <div class="tl-info mono" id="round-label">Round 1 / 5</div>
+    <button onclick="toggleTeacher()" style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--amber);background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);padding:5px 12px;border-radius:6px;cursor:pointer;">T — Teacher</button>
+    <button onclick="resetSim()" style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text3);background:var(--surface2);border:1px solid var(--border);padding:5px 12px;border-radius:6px;cursor:pointer;">Reset</button>
+  </div>
+
+  <div id="main">
+    <!-- LEFT PANEL -->
+    <div id="left-panel">
+
+      <!-- HL EXTENSION QUESTION -->
+      <div id="hl-question-box">
+        <div class="hl-header">
+          <span class="hl-badge">HL Extension Question</span>
+          <span class="hl-marks" id="hl-total-marks"></span>
+        </div>
+        <div class="hl-qtext" id="hl-qtext"></div>
+        <div class="hl-parts" id="hl-parts"></div>
+        <button class="hl-toggle-btn" id="hl-sol-btn" onclick="toggleHLSolution()">Show model answer</button>
+        <div class="hl-solution" id="hl-solution">
+          <div class="hl-solution-title">Model Answer</div>
+          <div id="hl-solution-content"></div>
+        </div>
+      </div>
+
+      <!-- SVG SCENE -->
+      <div id="scene-container">
+        <svg id="main-svg" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+          <!-- Grid lines -->
+          <defs>
+            <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(79,156,249,0.08)" stroke-width="0.5"/>
+            </pattern>
+            <pattern id="grid2" width="150" height="150" patternUnits="userSpaceOnUse">
+              <path d="M 150 0 L 0 0 0 150" fill="none" stroke="rgba(79,156,249,0.12)" stroke-width="1"/>
+            </pattern>
+            <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="rgba(79,156,249,0.5)"/>
+            </marker>
+          </defs>
+          <rect width="600" height="340" fill="#111827"/>
+          <rect width="600" height="340" fill="url(#grid)"/>
+          <rect width="600" height="340" fill="url(#grid2)"/>
+
+          <!-- Axes -->
+          <line x1="30" y1="170" x2="570" y2="170" stroke="rgba(79,156,249,0.3)" stroke-width="1" marker-end="url(#arr)"/>
+          <line x1="300" y1="320" x2="300" y2="20" stroke="rgba(79,156,249,0.3)" stroke-width="1" marker-end="url(#arr)"/>
+          <text x="562" y="165" font-family="JetBrains Mono" font-size="10" fill="rgba(79,156,249,0.5)">x</text>
+          <text x="305" y="18" font-family="JetBrains Mono" font-size="10" fill="rgba(79,156,249,0.5)">y</text>
+
+          <!-- Tick marks -->
+          <g id="tick-marks"></g>
+
+          <!-- Unit square (reference) -->
+          <g id="unit-square"></g>
+
+          <!-- Original shape -->
+          <g id="original-shape"></g>
+          <!-- Transformed shape -->
+          <g id="transformed-shape"></g>
+          <!-- Transformation arrows -->
+          <g id="transform-arrows"></g>
+
+          <!-- Labels -->
+          <text id="matrix-label" x="10" y="320" font-family="JetBrains Mono" font-size="10" fill="rgba(109,213,176,0.7)"></text>
+          <text id="det-label" x="10" y="332" font-family="JetBrains Mono" font-size="10" fill="rgba(245,166,35,0.7)"></text>
+        </svg>
+      </div>
+
+      <!-- LINE CHART -->
+      <div id="chart-container">
+        <div class="panel-title" style="margin-bottom:10px;">Metric History</div>
+        <canvas id="lineChart" height="100"></canvas>
+      </div>
+
+      <!-- ADVISORS -->
+      <div>
+        <div class="panel-title" style="margin-bottom:10px;">Advisor Hints</div>
+        <div class="advisor-row" id="advisor-row"></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div id="right-panel">
+
+      <!-- ROUND HEADER -->
+      <div>
+        <div class="panel-title" id="round-title-display"></div>
+        <div style="font-size:12px;color:var(--text3);margin-top:6px;line-height:1.55;" id="round-desc"></div>
+      </div>
+
+      <!-- GUIDING QUESTION -->
+      <div style="background:rgba(79,156,249,0.06);border:1px solid rgba(79,156,249,0.2);border-radius:10px;padding:12px;">
+        <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--accent);letter-spacing:1px;margin-bottom:6px;text-transform:uppercase;">Guiding Question</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.6;" id="guiding-q"></div>
+      </div>
+
+      <!-- SLIDERS -->
+      <div>
+        <div class="panel-title" style="margin-bottom:10px;">Variables</div>
+        <div class="slider-group">
+          <div class="slider-row">
+            <span class="slider-label">Rotation angle θ</span>
+            <input type="range" min="0" max="4" value="2" step="0.1" id="sl-rot" oninput="updateSliders()">
+            <span class="slider-val" id="sv-rot">90°</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Scale factor k</span>
+            <input type="range" min="0" max="4" value="2" step="0.1" id="sl-scale" oninput="updateSliders()">
+            <span class="slider-val" id="sv-scale">1.0</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Reflection axis</span>
+            <input type="range" min="0" max="4" value="0" step="1" id="sl-refl" oninput="updateSliders()">
+            <span class="slider-val" id="sv-refl">x-axis</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-label">Composition order</span>
+            <input type="range" min="0" max="4" value="0" step="1" id="sl-comp" oninput="updateSliders()">
+            <span class="slider-val" id="sv-comp">Single</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATRIX DISPLAY -->
+      <div>
+        <div class="panel-title" style="margin-bottom:10px;">Current Matrix A</div>
+        <div class="matrix-display" id="matrix-display">
+          <div class="matrix-label">A =</div>
+          <div id="mat-content"></div>
+        </div>
+      </div>
+
+      <!-- METRICS -->
+      <div>
+        <div class="panel-title" style="margin-bottom:10px;">Metrics</div>
+        <div class="metric-bar-group" id="metrics-container"></div>
+      </div>
+
+      <!-- PREDICTION -->
+      <div>
+        <div class="panel-title" style="margin-bottom:10px;">Prediction</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Select before advancing:</div>
+        <div class="pred-grid" id="pred-grid">
+          <button class="pred-btn" onclick="selectPred(this,'thriving')">🌱 Thriving</button>
+          <button class="pred-btn" onclick="selectPred(this,'stable')">⚖ Stable</button>
+          <button class="pred-btn" onclick="selectPred(this,'stressed')">⚠ Stressed</button>
+          <button class="pred-btn" onclick="selectPred(this,'crisis')">🔴 Crisis</button>
+        </div>
+      </div>
+
+      <!-- ATL TRACKER -->
+      <div id="atl-tracker">
+        <div class="panel-title" style="margin-bottom:10px;">ATL Skills Tracker</div>
+        <div class="atl-row"><div class="atl-dot" style="background:var(--accent)"></div><span class="atl-label">Thinking</span><span class="atl-score" id="atl-think">0%</span></div>
+        <div class="atl-row"><div class="atl-dot" style="background:var(--accent2)"></div><span class="atl-label">Research</span><span class="atl-score" id="atl-research">0%</span></div>
+        <div class="atl-row"><div class="atl-dot" style="background:var(--purple)"></div><span class="atl-label">Predictions Made</span><span class="atl-score" id="atl-pred">0/5</span></div>
+      </div>
+
+      <!-- ADVANCE -->
+      <button id="advance-btn" disabled onclick="advanceRound()">Select prediction to advance →</button>
+
+    </div>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div id="result-modal">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="modal-icon"></span>
+      <span id="modal-title-text"></span>
+    </div>
+    <div class="outcome-grid" id="outcome-grid"></div>
+    <div class="cause-chain" id="cause-chain"></div>
+    <div class="rw-echo">
+      <div class="rw-title">Real-World Echo</div>
+      <div class="rw-text" id="rw-text"></div>
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:6px;">Which learner profile did your decision reflect?</div>
+    <div class="lp-chips" id="lp-chips">
+      <span class="lp-chip" onclick="selectLP(this)">Thinker</span>
+      <span class="lp-chip" onclick="selectLP(this)">Knowledgeable</span>
+      <span class="lp-chip" onclick="selectLP(this)">Reflective</span>
+    </div>
+    <div style="background:rgba(79,156,249,0.06);border:1px solid rgba(79,156,249,0.15);border-radius:8px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--accent);letter-spacing:1px;margin-bottom:4px;text-transform:uppercase;">IB Thinking Prompt</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6;" id="ib-prompt"></div>
+    </div>
+    <button class="modal-close" onclick="closeModal()">Continue to next round →</button>
+  </div>
+</div>
+
+<!-- RANDOM EVENT CARD -->
+<div id="event-card">
+  <div class="event-badge">UNEXPECTED EVENT</div>
+  <div class="event-title" id="event-title"></div>
+  <div class="event-text" id="event-text"></div>
+  <button class="event-close" onclick="document.getElementById('event-card').classList.remove('open')">Dismiss ×</button>
+</div>
+
+<!-- REFLECTION PANEL -->
+<div id="reflection-panel">
+  <div style="max-width:700px;margin:0 auto;">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">IB Reflection</div>
+    <div style="font-size:24px;font-weight:600;margin-bottom:24px;">Simulation Complete</div>
+    <div id="refl-questions"></div>
+    <div style="margin-top:24px;display:flex;gap:12px;">
+      <button onclick="resetSim()" style="padding:10px 24px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'Space Grotesk',sans-serif;cursor:pointer;font-size:14px;">Run Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEACHER PANEL -->
+<div id="teacher-panel">
+  <div class="tp-box" style="position:relative;">
+    <div class="tp-title">Teacher Notes Panel</div>
+    <button class="tp-close" onclick="toggleTeacher()">Close</button>
+    <div class="tp-section">
+      <h3>Learning Objectives</h3>
+      <p>Students should be able to write and interpret 2×2 transformation matrices, compute det(A) as area scale factor, compose transformations by matrix multiplication, and identify fixed points of linear maps.</p>
+    </div>
+    <div class="tp-section">
+      <h3>Common Misconceptions</h3>
+      <ul style="padding-left:16px;">
+        <li>Students often believe T1·T2 = T2·T1. Emphasise non-commutativity with the composition round.</li>
+        <li>Negative determinants indicate reflection (orientation reversal), not just scaling.</li>
+        <li>det(A) = 0 collapses the plane — emphasise this is not a valid transformation for most applications.</li>
+        <li>Rotation matrices are always orthogonal: AT = A⁻¹.</li>
+      </ul>
+    </div>
+    <div class="tp-section">
+      <h3>HL Extension — Model Answers Summary</h3>
+      <p>Round 1: Rotation matrix derivation using unit circle argument. Round 2: Reflection matrix via line equation. Round 3: det(kI) = k² for 2×2. Round 4: (T1T2)⁻¹ = T2⁻¹T1⁻¹ (reverse order). Round 5: Eigenvalue analysis confirms fixed lines.</p>
+    </div>
+    <div class="tp-section">
+      <h3>Mark Allocation Guidance</h3>
+      <p>IB style: (M) — method mark, (A) — accuracy mark, (R) — reasoning mark. Award follow-through (FT) where students correctly use their own erroneous matrix in subsequent parts.</p>
+    </div>
+    <div class="tp-section">
+      <h3>Facilitation Tips</h3>
+      <p>Pause after Round 2 to compare predictions vs outcomes. Use the composition round to ask "does order matter?" as a class discussion. In the final reflection, connect det = 0 to "information loss" which links to data science applications.</p>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+const ROUNDS = [
+  {
+    title: "Round 1 — Rotation",
+    desc: "Explore how a rotation matrix transforms shape coordinates. Adjust θ and observe the F-shape pivot about the origin.",
+    guidingQ: "What happens to the x and y coordinates of a point when you rotate it by angle θ? Can you predict where (1,0) maps to?",
+    rwEcho: "Game Engine Vertices: Unity and Unreal Engine rotate 3D character meshes using 3×3 rotation matrices every frame. A 60fps game applies this transform 60 times per second per object.",
+    ibPrompt: "The rotation matrix encodes periodic behaviour. How does changing θ from 0° to 360° create a pattern? What mathematical structure (group) does the set of all rotation matrices form?",
+    causeChain: ["θ increases → sinθ and cosθ values change", "Matrix entries shift → column vectors rotate", "Polygon vertices mapped to new positions → shape rotates", "det(A) = cos²θ + sin²θ = 1 always → area preserved"],
+    outcomes: [
+      { label: "Area preserved?", val: "Yes — det=1", cls: "oc-up" },
+      { label: "Shape orientation", val: "Unchanged", cls: "oc-same" },
+      { label: "Fixed point", val: "Origin only", cls: "oc-same" },
+      { label: "Inverse exists?", val: "Yes — rotate −θ", cls: "oc-up" }
+    ],
+    hl: {
+      intro: "Let R(θ) be the 2×2 rotation matrix for angle θ.",
+      parts: [
+        { label: "a", marks: 3, text: "Using the unit circle, derive the entries of R(θ) by finding the images of (1,0) and (0,1) under rotation by θ anticlockwise." },
+        { label: "b", marks: 2, text: "Show that det(R(θ)) = 1 for all values of θ. State what this tells us about the effect of rotation on area." },
+        { label: "c", marks: 3, text: "Prove that R(α)·R(β) = R(α+β). Hence deduce that the set of all rotation matrices forms a group under matrix multiplication." }
+      ],
+      totalMarks: 8,
+      solution: [
+        { part: "a", text: "(1,0) maps to (cosθ, sinθ); (0,1) maps to (−sinθ, cosθ). So R(θ) = [[cosθ, −sinθ],[sinθ, cosθ]]. (M2)(A1)" },
+        { part: "b", text: "det = cosθ·cosθ − (−sinθ)·sinθ = cos²θ + sin²θ = 1 by Pythagorean identity. Area scale factor = |det| = 1, so rotation preserves area. (M1)(A1)" },
+        { part: "c", text: "Multiply: row 1 col 1 = cosα·cosβ − sinα·sinβ = cos(α+β) ✓. All four entries verified using sum formulae → product = R(α+β). Group axioms: closure ✓, associativity ✓ (matrix mult), identity R(0)=I ✓, inverse R(−θ) ✓. (M2)(A1)(R)" }
+      ]
+    }
+  },
+  {
+    title: "Round 2 — Reflection",
+    desc: "Reflection matrices flip the shape across a mirror line through the origin. Compare x-axis, y-axis, and y=x reflections.",
+    guidingQ: "For a reflection in the line y = x, where does the point (a, b) map? How does the matrix encode this flip?",
+    rwEcho: "Image Processing: GIMP and Photoshop apply reflection matrices to flip images horizontally or vertically. The GPU computes this for millions of pixels simultaneously in a single draw call.",
+    ibPrompt: "Notice det(A) = −1 for all reflections. What does a negative determinant tell us about orientation? How could you use this to distinguish a rotation from a reflection matrix just by inspection?",
+    causeChain: ["Reflection axis selected → specific matrix constructed", "det(A) = −1 → orientation of shape reversed", "F-shape appears mirror-flipped → handedness changes", "Applying same reflection twice → identity (A² = I)"],
+    outcomes: [
+      { label: "det(A)", val: "−1", cls: "oc-down" },
+      { label: "Area preserved?", val: "Yes — |det|=1", cls: "oc-up" },
+      { label: "Orientation", val: "Reversed", cls: "oc-down" },
+      { label: "A² = I?", val: "Yes — involutory", cls: "oc-up" }
+    ],
+    hl: {
+      intro: "Consider reflections in lines through the origin of the form y = mx.",
+      parts: [
+        { label: "a", marks: 4, text: "Derive the general 2×2 matrix for reflection in the line y = (tanα)x, expressing entries in terms of α. Hence write down the matrices for reflection in: (i) the x-axis (α=0), (ii) the line y=x (α=π/4)." },
+        { label: "b", marks: 2, text: "Show that for any reflection matrix M, det(M) = −1 and M² = I." },
+        { label: "c", marks: 2, text: "A point P is mapped to P' by a reflection. Show that the mirror line is the perpendicular bisector of PP'." }
+      ],
+      totalMarks: 8,
+      solution: [
+        { part: "a", text: "Using the images of (1,0) and (0,1): M = [[cos2α, sin2α],[sin2α, −cos2α]]. For α=0: [[1,0],[0,−1]] (x-axis). For α=π/4: [[0,1],[1,0]] (y=x). (M2)(A2)" },
+        { part: "b", text: "det = cos²2α − sin²2α... wait: det = (cos2α)(−cos2α) − (sin2α)(sin2α) = −cos²2α − sin²2α = −1 ✓. M² = [[cos²2α+sin²2α, ...]] = I by trig identities. (M1)(A1)" },
+        { part: "c", text: "Midpoint of PP' = ½(P+MP). Since M is reflection, this midpoint lies on the mirror line (fixed set). PP' direction = P'−P = (M−I)P, which is perpendicular to the mirror line since (M−I) maps along the normal. (R2)" }
+      ]
+    }
+  },
+  {
+    title: "Round 3 — Enlargement",
+    desc: "Scale the shape using a scalar matrix kI. Observe how det(A) = k² relates to area change. Negative k creates a rotation by 180°.",
+    guidingQ: "If you double the scale factor k, what happens to the area of the image? Can you predict the determinant before checking?",
+    rwEcho: "CGI Animation: Pixar scales character skeletons between keyframes using scalar matrices. A scale factor of 2 quadruples the surface area — this must be accounted for in physics-based rendering shaders.",
+    ibPrompt: "det(kI₂) = k² for a 2×2 matrix. How does this generalise to n×n matrices? What does det(k·Iₙ) equal? Can you prove this using properties of the determinant?",
+    causeChain: ["k increased → matrix entries scale up", "det(A) = k² → area grows quadratically", "Shape expands from origin → all distances scaled by k", "k < 0 → shape reflected through origin as well as scaled"],
+    outcomes: [
+      { label: "det(A)", val: "k²", cls: "oc-up" },
+      { label: "Shape preserved?", val: "Yes — similar", cls: "oc-up" },
+      { label: "Fixed points", val: "Origin only", cls: "oc-same" },
+      { label: "k=0 case?", val: "Collapses to pt", cls: "oc-down" }
+    ],
+    hl: {
+      intro: "An enlargement with scale factor k, centre at origin, is represented by the matrix E = kI₂.",
+      parts: [
+        { label: "a", marks: 2, text: "Write down E and calculate det(E). Explain geometrically why the area scale factor equals k²." },
+        { label: "b", marks: 4, text: "A shape S with area 12 cm² is transformed by the matrix A = [[3,0],[0,3]]. (i) State the scale factor. (ii) Find the area of A(S). (iii) Show that every point on the line y = 2x maps to another point on y = 2x. What does this tell us about fixed lines?" },
+        { label: "c", marks: 3, text: "Prove that for any 2×2 matrix M and scalar k, det(kM) = k² det(M). Hence find all matrices A such that det(A) = 9 and A represents a pure enlargement." }
+      ],
+      totalMarks: 9,
+      solution: [
+        { part: "a", text: "E = [[k,0],[0,k]]. det(E) = k². Geometrically: each dimension scales by k, so area scales as k×k = k². (A1)(R1)" },
+        { part: "b", text: "(i) k=3. (ii) Area = 9×12 = 108 cm². (iii) A(a,2a) = (3a,6a) = (3a, 2·3a) ✓ lies on y=2x. Every line through origin is a fixed line for enlargements — infinitely many fixed lines. (M1)(A2)(R1)" },
+        { part: "c", text: "det(kM) = det[[km₁₁,km₁₂],[km₂₁,km₂₂]] = k²m₁₁m₂₂ − k²m₁₂m₂₁ = k²det(M). For det(A)=9: k²=9 so k=±3. Pure enlargements: A=3I or A=−3I. (M2)(A1)" }
+      ]
+    }
+  },
+  {
+    title: "Round 4 — Composition",
+    desc: "Chain two transformations: T₁·T₂. Does order matter? Compare T₁T₂ vs T₂T₁ to discover non-commutativity.",
+    guidingQ: "If you rotate 90° then reflect, do you get the same result as reflecting first then rotating? Make your prediction before checking!",
+    rwEcho: "Robotics Joint Angles: A robot arm applying rotation R then translation T gives a different position than T then R. This is why robot control systems carefully track transformation order in their kinematic chains.",
+    ibPrompt: "Matrix multiplication is not commutative in general (AB ≠ BA). Can you find a specific pair of matrices where AB = BA? What does this mean geometrically? What algebraic property would such matrices share?",
+    causeChain: ["T₁ applied first → intermediate image position", "T₂ then applied to intermediate → final position differs from T₂T₁", "Matrix product AB ≠ BA in general → order critically matters", "det(AB) = det(A)·det(B) → area scale factors multiply"],
+    outcomes: [
+      { label: "T₁T₂ = T₂T₁?", val: "Generally No", cls: "oc-down" },
+      { label: "det(T₁T₂)", val: "det(T₁)·det(T₂)", cls: "oc-up" },
+      { label: "Composite inverse", val: "(T₁T₂)⁻¹=T₂⁻¹T₁⁻¹", cls: "oc-same" },
+      { label: "Fixed points", val: "Depends on both", cls: "oc-same" }
+    ],
+    hl: {
+      intro: "Let R = rotation 90° anticlockwise and M = reflection in the x-axis.",
+      parts: [
+        { label: "a", marks: 4, text: "Write down the matrices R and M. Calculate RM and MR. Show that RM ≠ MR and describe geometrically the transformation represented by each composite." },
+        { label: "b", marks: 3, text: "Prove that det(AB) = det(A)·det(B) for 2×2 matrices A = [[a,b],[c,d]] and B = [[p,q],[r,s]]. Hence state det(RM) and det(MR)." },
+        { label: "c", marks: 2, text: "Given that transformation T has matrix A with det(A) ≠ 0, write down the matrix of T⁻¹ in terms of A. Hence find (RM)⁻¹ without performing any new matrix multiplications." }
+      ],
+      totalMarks: 9,
+      solution: [
+        { part: "a", text: "R=[[0,−1],[1,0]], M=[[1,0],[0,−1]]. RM=[[0,1],[1,0]] (reflection in y=x). MR=[[0,−1],[−1,0]] (reflection in y=−x). Since [[0,1],[1,0]] ≠ [[0,−1],[−1,0]], RM≠MR. (M2)(A2)" },
+        { part: "b", text: "det(AB): (ap+br)(cq+ds)−(aq+bs)(cp+dr) = adps−adpr−bcqs+bcpr... expands to (ad−bc)(ps−qr) = det(A)det(B). det(RM) = det(R)·det(M) = 1·(−1) = −1. det(MR) = −1. (M2)(A1)" },
+        { part: "c", text: "(RM)⁻¹ = M⁻¹R⁻¹ = M·R⁻¹ (since M²=I so M⁻¹=M) = [[1,0],[0,−1]]·[[0,1],[−1,0]] = [[0,1],[1,0]]. (M1)(A1)" }
+      ]
+    }
+  },
+  {
+    title: "Round 5 — Eigenanalysis",
+    desc: "Find fixed points and invariant lines of your transformations. Eigenvalues reveal which directions are unchanged by the matrix.",
+    guidingQ: "A fixed point satisfies Ax = x. Which transformation leaves the most points fixed? How does this connect to eigenvalues equal to 1?",
+    rwEcho: "Principal Component Analysis: Machine learning uses eigenvectors of covariance matrices to find the directions of maximum variance in data — exactly the 'invariant directions' concept from today's simulation.",
+    ibPrompt: "An eigenvector v satisfies Av = λv. How does this connect to the idea of invariant lines? If λ=1 and λ=−1 are both eigenvalues of A, what type of transformation must A be? Justify your answer.",
+    causeChain: ["Eigenvalue equation det(A−λI)=0 solved → characteristic polynomial", "λ=1 found → corresponding eigenvector gives fixed direction", "Invariant line through origin in eigenvector direction → whole line fixed", "λ=−1 → line mapped to itself but all points reversed through origin"],
+    outcomes: [
+      { label: "Rotation eigvecs", val: "Complex (θ≠0,π)", cls: "oc-down" },
+      { label: "Reflection eigvecs", val: "λ=±1 (real)", cls: "oc-up" },
+      { label: "Enlargement eigvecs", val: "Any direction", cls: "oc-up" },
+      { label: "Char. polynomial", val: "λ²−tr(A)λ+det(A)", cls: "oc-same" }
+    ],
+    hl: {
+      intro: "Consider the matrix A = [[3, 1],[0, 3]] (a shear-enlargement composite).",
+      parts: [
+        { label: "a", marks: 3, text: "Find the eigenvalues of A by solving the characteristic equation det(A − λI) = 0. For each eigenvalue, find a corresponding eigenvector." },
+        { label: "b", marks: 3, text: "Explain why A has only one linearly independent eigenvector despite being 2×2. What does this tell us about the geometric nature of the transformation? (A is called a 'defective' or non-diagonalisable matrix.)" },
+        { label: "c", marks: 3, text: "Show that the line y = 0 (the x-axis) is an invariant line of A. Find the image of the point (1, 1) under A and hence show that the line y = 1 is NOT an invariant line, even though it is parallel to the invariant line y = 0. What general principle does this illustrate?" }
+      ],
+      totalMarks: 9,
+      solution: [
+        { part: "a", text: "det(A−λI) = (3−λ)²−0 = 0 → λ=3 (repeated). Eigenvector: (A−3I)v=0 → [[0,1],[0,0]]v=0 → v=[1,0]ᵀ. (M2)(A1)" },
+        { part: "b", text: "The eigenspace for λ=3 is span{[1,0]ᵀ} — only 1D, so A is defective (geometric multiplicity < algebraic multiplicity). Geometrically: A is a shear combined with enlargement; shears have no independent second direction preserved. (R2)(A1)" },
+        { part: "c", text: "A(a,0) = (3a,0) ✓ on y=0. A(1,1) = (3+1,3) = (4,3). The line y=1 contains (1,1) but image (4,3) is not on y=1 (y-coord=3≠1). Invariant lines must pass through the origin for linear maps (since A(0)=0 always). Parallel translates of invariant lines are not invariant. (M1)(A2)" }
+      ]
+    }
+  }
+];
+
+const EVENTS = [
+  { round: 2, title: "Computational Shortcut Discovered!", text: "For orthogonal matrices (rotation/reflection), the inverse equals the transpose: A⁻¹ = Aᵀ. This halves computation time in game engines. Does your current matrix have this property?" },
+  { round: 3, title: "Singular Matrix Alert!", text: "If k=0 in your enlargement, the matrix becomes the zero matrix — non-invertible! The shape collapses to a single point. All information is lost. This mirrors data compression gone wrong." },
+  { round: 4, title: "Non-Commutativity Surprise!", text: "Engineers at a robotics lab lost €2M when a joint rotation was applied in the wrong order during assembly. Matrix multiplication order is not optional — it's physical reality." }
+];
+
+let currentRound = 0;
+let predSelected = false;
+let chartData = { labels: [], datasets: [] };
+let atlThink = 0, atlResearch = 0, predCount = 0;
+let hlSolutionVisible = false;
+let teacherOpen = false;
+
+const ADVISORS = [
+  { name:"Ana", color:"#4f9cf9", hint:"Check det(A) first — it tells you area scale factor AND whether an inverse exists before you do any calculation." },
+  { name:"Ben", color:"#6dd5b0", hint:"Eigenvectors point in directions unchanged by the transformation. For reflection matrices, look for eigenvalues +1 and −1." },
+  { name:"Cai", color:"#a78bfa", hint:"The trace of A equals the sum of eigenvalues; the determinant equals their product. Use these shortcuts on IB papers." },
+  { name:"Dev", color:"#f5a623", hint:"Composition order matters! Always apply the rightmost matrix first. Think: 'dress then shoes' vs 'shoes then dress'." }
+];
+
+function startSim() {
+  document.getElementById('splash').style.display = 'none';
+  document.getElementById('app').classList.add('active');
+  initAdvisors();
+  initChart();
+  renderRound();
+  toast("Simulation started — Round 1: Rotation");
+}
+
+function initAdvisors() {
+  const row = document.getElementById('advisor-row');
+  row.innerHTML = ADVISORS.map(a =>
+    `<div class="advisor-chip">
+      <div class="advisor-avatar" style="background:${a.color}22;color:${a.color};">${a.name[0]}</div>
+      <span style="font-size:12px;">${a.name}</span>
+      <div class="advisor-tooltip">${a.hint}</div>
+    </div>`
+  ).join('');
+}
+
+function initChart() {
+  const ctx = document.getElementById('lineChart').getContext('2d');
+  window._chartCtx = ctx;
+  window._chartHistory = [];
+}
+
+function drawChart() {
+  const canvas = document.getElementById('lineChart');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 500;
+  canvas.width = W;
+  const H = 100;
+  canvas.height = H;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#1a2235';
+  ctx.fillRect(0,0,W,H);
+
+  const history = window._chartHistory || [];
+  if (history.length < 2) return;
+
+  const colors = ['#4f9cf9','#6dd5b0','#f5a623','#a78bfa','#f472b6'];
+  const labels = ['det|A|','θ°/360','k','Comp','Fixed'];
+  const n = history.length;
+
+  labels.forEach((lbl,i) => {
+    const vals = history.map(h => h[i] || 0);
+    ctx.beginPath();
+    ctx.strokeStyle = colors[i];
+    ctx.lineWidth = 1.5;
+    vals.forEach((v,j) => {
+      const x = (j/(n-1))*W;
+      const y = H - (v/100)*H;
+      j===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    // label at end
+    if (vals.length) {
+      ctx.fillStyle = colors[i];
+      ctx.font = '9px JetBrains Mono';
+      ctx.fillText(lbl, W-40, H - (vals[vals.length-1]/100)*H - 3);
+    }
+  });
+}
+
+function getSliderValues() {
+  const rot = parseFloat(document.getElementById('sl-rot').value);
+  const scale = parseFloat(document.getElementById('sl-scale').value);
+  const refl = parseFloat(document.getElementById('sl-refl').value);
+  const comp = parseFloat(document.getElementById('sl-comp').value);
+  return { rot, scale, refl, comp };
+}
+
+function sliderToAngle(v) { return Math.round(v/4*360); }
+function sliderToScale(v) { return +(0.5 + v/4*2.5).toFixed(2); }
+const reflLabels = ['x-axis','y-axis','y=x','y=−x','Origin'];
+const compLabels = ['Single','R then M','M then R','R then E','E then R'];
+
+function updateSliders() {
+  const {rot,scale,refl,comp} = getSliderValues();
+  const theta = sliderToAngle(rot);
+  const k = sliderToScale(scale);
+  document.getElementById('sv-rot').textContent = theta + '°';
+  document.getElementById('sv-scale').textContent = k.toFixed(1);
+  document.getElementById('sv-refl').textContent = reflLabels[Math.round(refl)];
+  document.getElementById('sv-comp').textContent = compLabels[Math.round(comp)];
+  updateMatrix();
+  renderSVGScene();
+  toast("Variables updated", 800);
+  atlThink = Math.min(100, atlThink + 2);
+  updateATL();
+}
+
+function getMatrix() {
+  const {rot,scale,refl,comp} = getSliderValues();
+  const theta = sliderToAngle(rot) * Math.PI/180;
+  const k = sliderToScale(scale);
+  const ri = Math.round(refl);
+  const ci = Math.round(comp);
+  const round = currentRound;
+
+  if (round === 0) {
+    // Rotation
+    return [[Math.cos(theta), -Math.sin(theta)],[Math.sin(theta), Math.cos(theta)]];
+  } else if (round === 1) {
+    // Reflection
+    const reflMats = [
+      [[1,0],[0,-1]],  // x-axis
+      [[-1,0],[0,1]],  // y-axis
+      [[0,1],[1,0]],   // y=x
+      [[0,-1],[-1,0]], // y=-x
+      [[-1,0],[0,-1]]  // origin
+    ];
+    return reflMats[ri];
+  } else if (round === 2) {
+    // Enlargement
+    return [[k,0],[0,k]];
+  } else if (round === 3) {
+    // Composition
+    const Rmat = [[0,-1],[1,0]];
+    const Mmat = [[1,0],[0,-1]];
+    const Emat = [[2,0],[0,2]];
+    const options = [
+      Rmat,
+      matMul(Rmat,Mmat),
+      matMul(Mmat,Rmat),
+      matMul(Rmat,Emat),
+      matMul(Emat,Rmat)
+    ];
+    return options[ci];
+  } else {
+    // Eigenanalysis — use current rotation
+    return [[Math.cos(theta), -Math.sin(theta)],[Math.sin(theta), Math.cos(theta)]];
+  }
+}
+
+function matMul(A,B) {
+  return [
+    [A[0][0]*B[0][0]+A[0][1]*B[1][0], A[0][0]*B[0][1]+A[0][1]*B[1][1]],
+    [A[1][0]*B[0][0]+A[1][1]*B[1][0], A[1][0]*B[0][1]+A[1][1]*B[1][1]]
+  ];
+}
+
+function det(M) {
+  return M[0][0]*M[1][1] - M[0][1]*M[1][0];
+}
+
+function updateMatrix() {
+  const M = getMatrix();
+  const d = det(M);
+  const f = n => (Math.round(n*100)/100).toFixed(2);
+  document.getElementById('mat-content').innerHTML =
+    `<div class="matrix-row"><span class="matrix-val">${f(M[0][0])}</span><span class="matrix-val">${f(M[0][1])}</span></div>
+     <div class="matrix-row"><span class="matrix-val">${f(M[1][0])}</span><span class="matrix-val">${f(M[1][1])}</span></div>`;
+  document.getElementById('matrix-label').textContent = `A = [[${f(M[0][0])}, ${f(M[0][1])}], [${f(M[1][0])}, ${f(M[1][1])}]]`;
+  document.getElementById('det-label').textContent = `det(A) = ${f(d)}`;
+  updateMetrics(M, d);
+}
+
+function updateMetrics(M, d) {
+  const {rot,scale} = getSliderValues();
+  const theta = sliderToAngle(rot);
+  const k = sliderToScale(scale);
+  const absDet = Math.abs(d);
+  const metricData = [
+    { label: 'det(A) [area factor]', val: Math.min(100, Math.abs(absDet)*20), raw: (Math.round(d*100)/100).toFixed(2) },
+    { label: 'Rotation angle θ', val: theta/360*100, raw: theta+'°' },
+    { label: 'Scale factor k', val: (k-0.5)/2.5*100, raw: k.toFixed(2) },
+    { label: 'Matrix magnitude', val: Math.min(100,(Math.abs(M[0][0])+Math.abs(M[0][1])+Math.abs(M[1][0])+Math.abs(M[1][1]))*15), raw: '-' },
+    { label: 'Trace tr(A)', val: Math.min(100, Math.abs(M[0][0]+M[1][1])*20), raw: (Math.round((M[0][0]+M[1][1])*100)/100).toFixed(2) }
+  ];
+
+  const c = document.getElementById('metrics-container');
+  c.innerHTML = metricData.map(m => {
+    const pct = Math.round(m.val);
+    const color = pct > 60 ? '#22c55e' : pct > 30 ? '#f5a623' : '#ef4444';
+    const warn = pct < 20 ? '<span class="blink" style="color:#ef4444;font-size:11px;">⚠</span>' : '';
+    return `<div class="metric-bar-row">
+      <div class="metric-bar-label">
+        <span>${m.label} ${warn}</span>
+        <span class="mono" style="color:${color};">${m.raw} (${pct}%)</span>
+      </div>
+      <div class="metric-bar-track">
+        <div class="metric-bar-fill" style="width:${pct}%;background:${color};"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // record for chart
+  if (!window._chartHistory) window._chartHistory = [];
+  window._chartHistory.push([
+    Math.min(100,Math.abs(absDet)*20),
+    theta/360*100,
+    (k-0.5)/2.5*100,
+    Math.min(100,(Math.abs(M[0][0])+Math.abs(M[0][1])+Math.abs(M[1][0])+Math.abs(M[1][1]))*15),
+    Math.min(100, Math.abs(M[0][0]+M[1][1])*20)
+  ]);
+  setTimeout(drawChart, 50);
+}
+
+const SCALE = 50;
+const OX = 300, OY = 170;
+
+function toSVG(x,y) { return [OX + x*SCALE, OY - y*SCALE]; }
+
+function transformPoint(M, x, y) {
+  return [M[0][0]*x + M[0][1]*y, M[1][0]*x + M[1][1]*y];
+}
+
+// F-shape vertices
+const F_SHAPE = [
+  [0,0],[1,0],[1,1],[0.6,1],[0.6,1.5],[1,1.5],[1,2],[0.6,2],[0.6,3],[0,3]
+];
+
+function polyPath(pts) {
+  return pts.map((p,i) => {
+    const [sx,sy] = toSVG(p[0],p[1]);
+    return (i===0?'M':'L') + sx.toFixed(1) + ' ' + sy.toFixed(1);
+  }).join(' ') + ' Z';
+}
+
+function renderSVGScene() {
+  const M = getMatrix();
+  // Draw original
+  const orig = document.getElementById('original-shape');
+  orig.innerHTML = `<path d="${polyPath(F_SHAPE)}" fill="rgba(79,156,249,0.15)" stroke="rgba(79,156,249,0.7)" stroke-width="1.5"/>`;
+
+  // Transformed
+  const tPts = F_SHAPE.map(p => transformPoint(M, p[0], p[1]));
+  const trans = document.getElementById('transformed-shape');
+  trans.innerHTML = `<path d="${polyPath(tPts)}" fill="rgba(109,213,176,0.15)" stroke="rgba(109,213,176,0.8)" stroke-width="1.5"/>
+    <text x="${toSVG(tPts[0][0],tPts[0][1])[0]+4}" y="${toSVG(tPts[0][0],tPts[0][1])[1]-4}" font-family="JetBrains Mono" font-size="9" fill="rgba(109,213,176,0.8)">A(F)</text>`;
+
+  // Unit square image
+  const usq = [[0,0],[1,0],[1,1],[0,1]];
+  const tUsq = usq.map(p => transformPoint(M, p[0], p[1]));
+  const unitSq = document.getElementById('unit-square');
+  unitSq.innerHTML = `<path d="${polyPath(usq)}" fill="none" stroke="rgba(245,166,35,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
+    <path d="${polyPath(tUsq)}" fill="rgba(245,166,35,0.08)" stroke="rgba(245,166,35,0.5)" stroke-width="1" stroke-dasharray="2,2"/>`;
+
+  // Column vectors
+  const arr = document.getElementById('transform-arrows');
+  const e1 = transformPoint(M, 1, 0);
+  const e2 = transformPoint(M, 0, 1);
+  const [e1x,e1y] = toSVG(e1[0],e1[1]);
+  const [e2x,e2y] = toSVG(e2[0],e2[1]);
+  arr.innerHTML = `
+    <line x1="${OX}" y1="${OY}" x2="${e1x}" y2="${e1y}" stroke="#f5a623" stroke-width="2" marker-end="url(#arr)"/>
+    <line x1="${OX}" y1="${OY}" x2="${e2x}" y2="${e2y}" stroke="#f472b6" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="${e1x+4}" y="${e1y}" font-family="JetBrains Mono" font-size="9" fill="#f5a623">e₁'</text>
+    <text x="${e2x+4}" y="${e2y}" font-family="JetBrains Mono" font-size="9" fill="#f472b6">e₂'</text>`;
+
+  // Tick marks
+  const ticks = document.getElementById('tick-marks');
+  let tickHTML = '';
+  for (let i=-5;i<=5;i++) {
+    if(i===0) continue;
+    const [tx] = toSVG(i,0);
+    const [,ty] = toSVG(0,i);
+    tickHTML += `<line x1="${tx}" y1="${OY-3}" x2="${tx}" y2="${OY+3}" stroke="rgba(79,156,249,0.3)" stroke-width="0.5"/>
+      <text x="${tx-3}" y="${OY+12}" font-family="JetBrains Mono" font-size="8" fill="rgba(79,156,249,0.3)">${i}</text>
+      <line x1="${OX-3}" y1="${ty}" x2="${OX+3}" y2="${ty}" stroke="rgba(79,156,249,0.3)" stroke-width="0.5"/>
+      <text x="${OX+5}" y="${ty+3}" font-family="JetBrains Mono" font-size="8" fill="rgba(79,156,249,0.3)">${i}</text>`;
+  }
+  ticks.innerHTML = tickHTML;
+}
+
+function renderRound() {
+  const r = ROUNDS[currentRound];
+  // Update timeline
+  for (let i=0;i<5;i++) {
+    const el = document.getElementById('tl'+i);
+    el.className = 'tl-item' + (i===currentRound?' active':i<currentRound?' done':'');
+  }
+  document.getElementById('round-label').textContent = `Round ${currentRound+1} / 5`;
+  document.getElementById('round-title-display').textContent = r.title;
+  document.getElementById('round-desc').textContent = r.desc;
+  document.getElementById('guiding-q').textContent = r.guidingQ;
+
+  // HL Question
+  renderHLQuestion(r.hl);
+
+  updateMatrix();
+  renderSVGScene();
+  hlSolutionVisible = false;
+  document.getElementById('hl-sol-btn').textContent = 'Show model answer';
+  document.getElementById('hl-solution').classList.remove('visible');
+
+  // Reset prediction
+  predSelected = false;
+  document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('advance-btn').disabled = true;
+  document.getElementById('advance-btn').textContent = 'Select prediction to advance →';
+
+  // Event cards
+  const evt = EVENTS.find(e => e.round === currentRound);
+  if (evt) {
+    setTimeout(() => {
+      document.getElementById('event-title').textContent = evt.title;
+      document.getElementById('event-text').textContent = evt.text;
+      document.getElementById('event-card').classList.add('open');
+    }, 1500);
+  }
+}
+
+function renderHLQuestion(hl) {
+  document.getElementById('hl-total-marks').textContent = `[${hl.totalMarks} marks]`;
+  document.getElementById('hl-qtext').textContent = hl.intro;
+  document.getElementById('hl-parts').innerHTML = hl.parts.map(p =>
+    `<div class="hl-part">
+      <div class="hl-part-label">Part (${p.label}) <span class="hl-part-marks">[${p.marks} marks]</span></div>
+      ${p.text}
+    </div>`
+  ).join('');
+  document.getElementById('hl-solution-content').innerHTML = hl.solution.map(s =>
+    `<p><strong style="color:var(--purple);font-family:'JetBrains Mono',monospace;font-size:11px;">Part (${s.part}):</strong></p>
+     <div class="math">${s.text}</div>`
+  ).join('');
+}
+
+function toggleHLSolution() {
+  hlSolutionVisible = !hlSolutionVisible;
+  const sol = document.getElementById('hl-solution');
+  const btn = document.getElementById('hl-sol-btn');
+  if (hlSolutionVisible) {
+    sol.classList.add('visible');
+    btn.textContent = 'Hide model answer';
+    atlResearch = Math.min(100, atlResearch + 10);
+    updateATL();
+    toast("Model answer revealed — use for self-marking");
+  } else {
+    sol.classList.remove('visible');
+    btn.textContent = 'Show model answer';
+  }
+}
+
+function selectPred(btn, val) {
+  document.querySelectorAll('.pred-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  predSelected = true;
+  predCount++;
+  document.getElementById('advance-btn').disabled = false;
+  document.getElementById('advance-btn').textContent = `Advance — ${val} predicted →`;
+  atlThink = Math.min(100, atlThink + 8);
+  updateATL();
+  toast(`Prediction locked: ${val}`);
+}
+
+function updateATL() {
+  document.getElementById('atl-think').textContent = atlThink + '%';
+  document.getElementById('atl-research').textContent = atlResearch + '%';
+  document.getElementById('atl-pred').textContent = predCount + '/5';
+}
+
+function advanceRound() {
+  if (!predSelected) return;
+  const r = ROUNDS[currentRound];
+  showResultModal(r);
+}
+
+function showResultModal(r) {
+  const M = getMatrix();
+  const d = det(M);
+
+  document.getElementById('modal-icon').textContent = '✓';
+  document.getElementById('modal-title-text').textContent = r.title + ' — Results';
+
+  document.getElementById('outcome-grid').innerHTML = r.outcomes.map(o =>
+    `<div class="outcome-card">
+      <div class="oc-label">${o.label}</div>
+      <div class="oc-val ${o.cls}">${o.val}</div>
+    </div>`
+  ).join('');
+
+  const chain = r.causeChain;
+  document.getElementById('cause-chain').innerHTML = chain.map((step,i) =>
+    `<div class="cause-step">
+      <span class="cause-arrow">${i===0?'▶':'↓'}</span>
+      <span>${step}</span>
+    </div>`
+  ).join('');
+
+  document.getElementById('rw-text').textContent = r.rwEcho;
+  document.getElementById('ib-prompt').textContent = r.ibPrompt;
+
+  document.querySelectorAll('.lp-chip').forEach(c => c.classList.remove('selected'));
+  document.getElementById('result-modal').classList.add('open');
+}
+
+function selectLP(chip) {
+  document.querySelectorAll('.lp-chip').forEach(c => c.classList.remove('selected'));
+  chip.classList.add('selected');
+  toast(`LP Attribute: ${chip.textContent} selected`);
+}
+
+function closeModal() {
+  document.getElementById('result-modal').classList.remove('open');
+  if (currentRound < 4) {
+    currentRound++;
+    renderRound();
+    toast(`Round ${currentRound+1} begins`);
+  } else {
+    showReflection();
+  }
+}
+
+function showReflection() {
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('timeline').style.display = 'none';
+  document.getElementById('reflection-panel').classList.add('open');
+
+  const qs = [
+    { q: "What does 'patterns' mean in this simulation context? Give a real-world example.", atl: "Thinking" },
+    { q: "Which single decision had the most unexpected consequence — and why were you surprised?", atl: "Reflection" },
+    { q: "How would someone from a different cultural or economic background approach these decisions differently?", atl: "Thinking" },
+    { q: "What would you change if you ran the simulation again? Use specific evidence from your results.", atl: "Research" },
+    { q: "How does this simulation connect to a current global issue you know about outside school?", atl: "Thinking" },
+    { q: "Which LP attribute did your decision-making best reflect: Thinker or Knowledgeable? Justify your choice.", atl: "Reflection" }
+  ];
+
+  document.getElementById('refl-questions').innerHTML = qs.map((item,i) =>
+    `<div class="refl-q">
+      <div class="refl-q-num">Q${i+1} · ATL: ${item.atl}</div>
+      <div class="refl-q-text">${item.q}</div>
+      <textarea placeholder="Write your response here..."></textarea>
+    </div>`
+  ).join('');
+}
+
+function resetSim() {
+  currentRound = 0;
+  predSelected = false;
+  atlThink = 0; atlResearch = 0; predCount = 0;
+  hlSolutionVisible = false;
+  window._chartHistory = [];
+  document.getElementById('sl-rot').value = 2;
+  document.getElementById('sl-scale').value = 2;
+  document.getElementById('sl-refl').value = 0;
+  document.getElementById('sl-comp').value = 0;
+  document.getElementById('reflection-panel').classList.remove('open');
+  document.getElementById('main').style.display = '';
+  document.getElementById('timeline').style.display = '';
+  document.getElementById('event-card').classList.remove('open');
+  document.getElementById('result-modal').classList.remove('open');
+  updateATL();
+  renderRound();
+  toast("Simulation reset");
+}
+
+function toggleTeacher() {
+  teacherOpen = !teacherOpen;
+  document.getElementById('teacher-panel').classList.toggle('open', teacherOpen);
+}
+
+function toast(msg, duration=2500) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), duration);
+}
+
+// keyboard shortcut for teacher panel
+document.addEventListener('keydown', e => {
+  if (e.key === 't' || e.key === 'T') toggleTeacher();
+});
+
+// Init on load
+window.addEventListener('load', () => {
+  updateSliders();
+});
+</script>
+</body>
+</html>
